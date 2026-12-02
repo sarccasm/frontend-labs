@@ -11,7 +11,7 @@ function TrafficLights({
   onSelect,
 }) {
   return (
-    <div role="group" aria-label="Вибір сигналу" className={`mx-auto grid w-full gap-1 rounded-2xl bg-slate-900 p-2 ${orientation === "horizontal" ? "max-w-xs grid-cols-3" : "max-w-28 grid-cols-1"}`}>
+    <div role="group" aria-label={onSelect ? "Вибір сигналу" : "Сигнали світлофора"} className={`mx-auto grid w-full gap-1 rounded-2xl bg-slate-900 p-2 ${orientation === "horizontal" ? "max-w-xs grid-cols-3" : "max-w-28 grid-cols-1"}`}>
       {COLORS.map((color) => (
         <Light
           key={color}
@@ -30,7 +30,7 @@ TrafficLights.propTypes = {
   orientation: PropTypes.oneOf(["vertical", "horizontal"]).isRequired,
   isAutomatic: PropTypes.bool.isRequired,
   controlsDisabled: PropTypes.bool,
-  onSelect: PropTypes.func.isRequired,
+  onSelect: PropTypes.func,
 };
 
 export default TrafficLights;
