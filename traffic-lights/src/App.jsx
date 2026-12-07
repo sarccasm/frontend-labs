@@ -7,6 +7,7 @@ import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import ControlPage from "./pages/ControlPage";
 import TrafficLightPage from "./pages/TrafficLightPage";
+import F1TrafficLightPage from "./pages/F1TrafficLightPage";
 import StatsPage from "./pages/StatsPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
@@ -23,6 +24,7 @@ export default function App() {
               <Route path="/stats" element={<StatsPage />} />
               <Route element={<RequireAuth />}>
                 <Route path="/control" element={<ControlPage />} />
+                <Route path="/f1-traffic-light" element={<F1TrafficLightPage />} />
               </Route>
               <Route path="*" element={<NotFoundPage />} />
             </Route>

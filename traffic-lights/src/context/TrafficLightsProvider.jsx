@@ -8,6 +8,7 @@ import {
 
 const CYCLE = ["red", "yellow", "green", "yellow"];
 const INTERVAL_MS = 2000;
+const F1_INTERVAL_MS = 10_000;
 const MAIN_TRAFFIC_LIGHT_ID = "main";
 
 function getErrorMessage(error) {
@@ -15,7 +16,27 @@ function getErrorMessage(error) {
 }
 
 function TrafficLightsProvider({ children }) {
-  const [phaseIndex, setPhaseIndex] = useState(0);
+  const [{ phaseIndex, f1Signal }, setSignals] = useState({
+    phaseIndex: 0,
+    f1Signal: "stop",
+  });
+
+  const setPhaseIndex = useCallback((getNextIndex) => {
+    setSignals((previous) => {
+      const nextIndex = getNextIndex(previous.phaseIndex);
+      return {
+        phaseIndex: nextIndex,
+        f1Signal: CYCLE[nextIndex] === "green" ? "stop" : previous.f1Signal,
+      };
+    });
+  }, []);
+
+  const toggleF1Signal = useCallback(() => {
+    setSignals((previous) => {
+      if (CYCLE[previous.phaseIndex] === "green") return previous;
+      return { ...previous, f1Signal: previous.f1Signal === "stop" ? "start" : "stop" };
+    });
+  }, []);
   const [clicks, setClicks] = useState({
     red: 0,
     yellow: 0,
@@ -30,6 +51,7 @@ function TrafficLightsProvider({ children }) {
   const [saveError, setSaveError] = useState("");
 
   const currentSignal = CYCLE[phaseIndex];
+  const isF1Blocked = currentSignal === "green";
   const totalClicks = clicks.red + clicks.yellow + clicks.green;
 
   const reloadTrafficLights = useCallback(async () => {
@@ -48,7 +70,7 @@ function TrafficLightsProvider({ children }) {
 
       setServerTrafficLights(trafficLights);
       // For yellow, indexOf chooses the first yellow phase deterministically.
-      setPhaseIndex(CYCLE.indexOf(mainTrafficLight.currentSignal));
+      setPhaseIndex(() => CYCLE.indexOf(mainTrafficLight.currentSignal));
       setSaveStatus((status) => (status === "loading" ? status : "idle"));
       setSaveError("");
       setLoadStatus("success");
@@ -58,7 +80,7 @@ function TrafficLightsProvider({ children }) {
       setLoadStatus("error");
       return null;
     }
-  }, []);
+  }, [setPhaseIndex]);
 
   useEffect(() => {
     void reloadTrafficLights();
@@ -75,7 +97,14 @@ function TrafficLightsProvider({ children }) {
     }, INTERVAL_MS);
 
     return () => clearInterval(timerId);
-  }, [isAutomatic]);
+  }, [isAutomatic, setPhaseIndex]);
+
+  useEffect(() => {
+    if (loadStatus !== "success") return undefined;
+
+    const timerId = setInterval(toggleF1Signal, F1_INTERVAL_MS);
+    return () => clearInterval(timerId);
+  }, [loadStatus, toggleF1Signal]);
 
   const selectSignal = (color) => {
     if (
@@ -86,7 +115,7 @@ function TrafficLightsProvider({ children }) {
       return;
     }
 
-    setPhaseIndex(CYCLE.indexOf(color));
+    setPhaseIndex(() => CYCLE.indexOf(color));
     setClicks((previous) => ({
       ...previous,
       [color]: previous[color] + 1,
@@ -144,6 +173,9 @@ function TrafficLightsProvider({ children }) {
   const value = {
     phaseIndex,
     currentSignal,
+    f1Signal,
+    isF1Blocked,
+    toggleF1Signal,
     clicks,
     totalClicks,
     orientation,

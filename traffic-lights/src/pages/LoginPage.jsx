@@ -12,10 +12,11 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   const from = state?.from;
+  const canReturn = from?.pathname === "/control" || from?.pathname === "/f1-traffic-light";
   const destination = {
-    pathname: "/control",
-    search: from?.pathname === "/control" ? from.search : "",
-    hash: from?.pathname === "/control" ? from.hash : "",
+    pathname: canReturn ? from.pathname : "/control",
+    search: canReturn ? from.search : "",
+    hash: canReturn ? from.hash : "",
   };
 
   if (isAuthenticated) return <Navigate to={destination} replace />;

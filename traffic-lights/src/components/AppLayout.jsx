@@ -12,7 +12,12 @@ export default function AppLayout() {
   const navigate = useNavigate();
   const visibleLinks = [
     ...links,
-    isAuthenticated ? { to: "/control", label: "Керування" } : { to: "/login", label: "Вхід" },
+    ...(isAuthenticated
+      ? [
+          { to: "/control", label: "Керування" },
+          { to: "/f1-traffic-light", label: "Світлофор F1" },
+        ]
+      : [{ to: "/login", label: "Вхід" }]),
   ];
 
   function handleLogout() {
