@@ -12,9 +12,10 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   const from = state?.from;
-  const canReturn = from?.pathname === "/control" || from?.pathname === "/f1-traffic-light";
+  const returnPath = from?.pathname?.replace(/\/$/, "");
+  const canReturn = returnPath === "/control" || returnPath === "/f1-traffic-light";
   const destination = {
-    pathname: canReturn ? from.pathname : "/control",
+    pathname: canReturn ? returnPath : "/control",
     search: canReturn ? from.search : "",
     hash: canReturn ? from.hash : "",
   };
